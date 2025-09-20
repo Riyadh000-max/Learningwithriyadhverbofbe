@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Grammar Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .section-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .choice-btn {
+            transition: all 0.2s;
+        }
+        .choice-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+        .correct {
+            background-color: #22c55e; /* green-500 */
+            color: white;
+            border-color: #16a34a; /* green-600 */
+        }
+        .incorrect {
+            background-color: #ef4444; /* red-500 */
+            color: white;
+            border-color: #dc2626; /* red-600 */
+        }
+        .summary-item {
+            border-left: 4px solid #f87171; /* red-400 */
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex items-center justify-center p-4">
+
+    <div id="app-container" class="w-full max-w-4xl mx-auto">
+
+        <!-- Main Menu -->
+        <div id="main-menu" class="text-center">
+            <h1 class="text-4xl font-bold text-slate-700 mb-4">English Grammar Warriors</h1>
+            <p class="text-lg text-slate-600 mb-8">Choose a topic to begin your training.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div onclick="startGame(0)" class="section-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <h2 class="text-2xl font-bold text-sky-600">Section 1</h2>
+                    <p class="text-slate-500 mt-2">Subject Pronouns</p>
+                </div>
+                <div onclick="startGame(1)" class="section-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <h2 class="text-2xl font-bold text-teal-600">Section 2</h2>
+                    <p class="text-slate-500 mt-2">The Verb "to be"</p>
+                </div>
+                <div onclick="startGame(2)" class="section-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <h2 class="text-2xl font-bold text-indigo-600">Section 3</h2>
+                    <p class="text-slate-500 mt-2">Possessive Pronouns</p>
+                </div>
+                <div onclick="startGame(3)" class="section-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <h2 class="text-2xl font-bold text-rose-600">Section 4</h2>
+                    <p class="text-slate-500 mt-2">Final Practice</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Interface -->
+        <div id="game-interface" class="hidden">
+            <div class="bg-white p-8 rounded-xl shadow-xl">
+                <!-- Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <h2 id="section-title" class="text-3xl font-bold"></h2>
+                    <div class="flex space-x-4">
+                        <div class="text-lg font-semibold">Correct: <span id="correct-counter" class="text-green-500">0</span></div>
+                        <div class="text-lg font-semibold">Wrong: <span id="wrong-counter" class="text-red-500">0</span></div>
+                    </div>
+                </div>
+                
+                <!-- Introduction / Summary / Final Score -->
+                <div id="info-screen">
+                    <div id="intro-content" class="bg-slate-50 p-6 rounded-lg mb-6">
+                        <h3 class="text-xl font-semibold mb-2">Concept Explanation</h3>
+                        <p id="intro-text" class="text-slate-600"></p>
+                    </div>
+                    <button id="start-quiz-btn" class="w-full bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition">Start Questions</button>
+                </div>
+
+                <div id="summary-screen" class="hidden bg-slate-50 p-6 rounded-lg mb-6">
+                    <h3 class="text-2xl font-bold mb-4 text-slate-700">Section Summary</h3>
+                    <div id="summary-list" class="space-y-4"></div>
+                    <button id="next-section-btn" class="w-full mt-6 bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition">Continue</button>
+                </div>
+                
+                <div id="final-screen" class="hidden text-center">
+                    <h2 class="text-3xl font-bold text-slate-700 mb-4">Congratulations!</h2>
+                     <div class="text-xl mb-6">
+                        You answered <span id="final-correct" class="font-bold text-green-500"></span> questions correctly and <span id="final-wrong" class="font-bold text-red-500"></span> incorrectly.
+                    </div>
+                    <p class="text-2xl font-semibold bg-yellow-200 text-yellow-800 p-4 rounded-lg">
+                        Well done great warrior now show this to your Mr.riyadh
+                    </p>
+                     <button onclick="showMainMenu()" class="mt-8 w-full bg-slate-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-slate-700 transition">Play Again</button>
+                </div>
+
+
+                <!-- Quiz Area -->
+                <div id="quiz-area" class="hidden">
+                    <div class="mb-4 text-center">
+                        <p id="progress-text" class="text-slate-500"></p>
+                    </div>
+                    <p id="question-text" class="text-2xl text-center mb-8"></p>
+                    <div id="choices-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const gameData = [
+            {
+                title: 'Subject Pronouns',
+                introduction: 'Subject pronouns (I, you, he, she, it, we, they) are used as the subject of a sentence. They perform the action of the verb. For example, instead of saying "Sarah likes pizza," we can say "She likes pizza."',
+                questions: [
+                    { q: "___ is my best friend.", choices: ["He", "Him", "His"], a: "He" },
+                    { q: "___ are going to the park.", choices: ["They", "Them", "Their"], a: "They" },
+                    { q: "___ love to read books.", choices: ["Me", "My", "I"], a: "I" },
+                    { q: "___ is a beautiful cat.", choices: ["It", "Its", "It's"], a: "It" },
+                    { q: "Do ___ want to play?", choices: ["your", "you", "yours"], a: "you" }
+                ]
+            },
+            {
+                title: 'The Verb "to be"',
+                introduction: 'The verb "to be" changes its form depending on the subject pronoun. The main forms are "am" (with I), "is" (with he, she, it), and "are" (with you, we, they). For example: "I am happy," "He is tall," "They are students."',
+                questions: [
+                    { q: "She ___ a doctor.", choices: ["am", "is", "are"], a: "is" },
+                    { q: "I ___ from Jeddah.", choices: ["am", "is", "are"], a: "am" },
+                    { q: "We ___ very excited for the trip.", choices: ["am", "is", "are"], a: "are" },
+                    { q: "The dog ___ sleeping on the rug.", choices: ["am", "is", "are"], a: "is" },
+                    { q: "You ___ a great student.", choices: ["am", "is", "are"], a: "are" }
+                ]
+            },
+            {
+                title: 'Possessive Pronouns',
+                introduction: 'Possessive pronouns show ownership or belonging. They answer the question "Whose?". The main possessive pronouns are mine, yours, his, hers, its, ours, theirs. For example: "The book is mine." "That car is hers."',
+                questions: [
+                    { q: "This pencil is ___. I bought it yesterday.", choices: ["my", "me", "mine"], a: "mine" },
+                    { q: "The house with the red door is ___.", choices: ["our", "ours", "us"], a: "ours" },
+                    { q: "That phone belongs to Sarah. It is ___.", choices: ["her", "she", "hers"], a: "hers" },
+                    { q: "Is this water bottle ___?", choices: ["your", "yours", "you"], a: "yours" },
+                    { q: "He finished his homework. The clean paper is ___.", choices: ["his", "him", "he"], a: "his" }
+                ]
+            },
+            {
+                title: 'Final Practice',
+                introduction: 'Let\'s practice everything together! Read each sentence carefully and choose the best word to complete it. Good luck, warrior!',
+                questions: [
+                    { q: "___ is my brother, and he ___ very tall.", choices: ["He, is", "Him, are", "His, am"], a: "He, is" },
+                    { q: "That new bike is ___. ___ am so happy!", choices: ["mine, I", "my, Me", "me, I'm"], a: "mine, I" },
+                    { q: "___ are good friends, and this secret is ___.", choices: ["We, ours", "Us, our", "We, us"], a: "We, ours" },
+                    { q: "Where ___ you going? Can I come with ___?", choices: ["is, your", "are, you", "am, yours"], a: "are, you" },
+                    { q: "She told me the book wasn't ___.", choices: ["her", "hers", "she"], a: "hers" }
+                ]
+            }
+        ];
+
+        // --- DOM Elements ---
+        const mainMenu = document.getElementById('main-menu');
+        const gameInterface = document.getElementById('game-interface');
+        const sectionTitle = document.getElementById('section-title');
+        const correctCounterEl = document.getElementById('correct-counter');
+        const wrongCounterEl = document.getElementById('wrong-counter');
+        const infoScreen = document.getElementById('info-screen');
+        const introText = document.getElementById('intro-text');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const quizArea = document.getElementById('quiz-area');
+        const questionText = document.getElementById('question-text');
+        const choicesContainer = document.getElementById('choices-container');
+        const progressText = document.getElementById('progress-text');
+        const summaryScreen = document.getElementById('summary-screen');
+        const summaryList = document.getElementById('summary-list');
+        const nextSectionBtn = document.getElementById('next-section-btn');
+        const finalScreen = document.getElementById('final-screen');
+
+        // --- Game State ---
+        let currentSectionIndex = 0;
+        let currentQuestionIndex = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let totalCorrect = 0;
+        let totalWrong = 0;
+        let wrongQuestions = [];
+
+        function startGame(sectionIndex) {
+            currentSectionIndex = sectionIndex;
+            mainMenu.classList.add('hidden');
+            gameInterface.classList.remove('hidden');
+            infoScreen.style.display = 'block';
+            quizArea.classList.add('hidden');
+            summaryScreen.classList.add('hidden');
+            finalScreen.classList.add('hidden');
+
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            wrongQuestions = [];
+            updateScore();
+            
+            const section = gameData[currentSectionIndex];
+            sectionTitle.textContent = section.title;
+            introText.textContent = section.introduction;
+        }
+        
+        startQuizBtn.addEventListener('click', () => {
+            infoScreen.style.display = 'none';
+            quizArea.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            displayQuestion();
+        });
+
+        function displayQuestion() {
+            const section = gameData[currentSectionIndex];
+            if (currentQuestionIndex < section.questions.length) {
+                const question = section.questions[currentQuestionIndex];
+                progressText.textContent = `Question ${currentQuestionIndex + 1} of ${section.questions.length}`;
+                questionText.textContent = question.q;
+                choicesContainer.innerHTML = '';
+                question.choices.forEach(choice => {
+                    const button = document.createElement('button');
+                    button.textContent = choice;
+                    button.className = 'choice-btn w-full p-4 border-2 border-slate-300 rounded-lg text-lg hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed';
+                    button.onclick = () => selectAnswer(button, choice, question.a);
+                    choicesContainer.appendChild(button);
+                });
+            } else {
+                showSummary();
+            }
+        }
+
+        function selectAnswer(button, selectedChoice, correctAnswer) {
+            // Disable all buttons after a choice is made
+            const buttons = choicesContainer.getElementsByTagName('button');
+            for (let btn of buttons) {
+                btn.disabled = true;
+                if (btn.textContent === correctAnswer) {
+                    btn.classList.add('correct');
+                }
+            }
+
+            if (selectedChoice === correctAnswer) {
+                correctAnswers++;
+                button.classList.add('correct');
+            } else {
+                wrongAnswers++;
+                button.classList.add('incorrect');
+                wrongQuestions.push({
+                    ...gameData[currentSectionIndex].questions[currentQuestionIndex],
+                    userAnswer: selectedChoice
+                });
+            }
+            updateScore();
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                displayQuestion();
+            }, 1500); // Wait 1.5 seconds before next question
+        }
+        
+        function updateScore() {
+            correctCounterEl.textContent = correctAnswers;
+            wrongCounterEl.textContent = wrongAnswers;
+        }
+
+        function showSummary() {
+            totalCorrect += correctAnswers;
+            totalWrong += wrongAnswers;
+
+            quizArea.classList.add('hidden');
+            summaryScreen.classList.remove('hidden');
+            
+            if (wrongQuestions.length === 0) {
+                summaryList.innerHTML = '<div class="bg-green-100 text-green-800 p-4 rounded-lg">Great job! You got all the questions right in this section!</div>';
+            } else {
+                summaryList.innerHTML = '';
+                wrongQuestions.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'summary-item bg-white p-4 rounded-md shadow-sm';
+                    div.innerHTML = `
+                        <p class="text-slate-700 mb-2"><strong>Question:</strong> ${item.q.replace('___', `<span class="font-bold text-red-500">"${item.userAnswer}"</span>`)}</p>
+                        <p class="text-green-600 font-semibold"><strong>Correct Answer:</strong> ${item.a}</p>
+                        <p class="text-slate-500 mt-1"><strong>Reason:</strong> The correct answer is '${item.a}' because it fits the sentence grammatically.</p>
+                    `;
+                    summaryList.appendChild(div);
+                });
+            }
+
+            // Check if this is the last section
+            if (currentSectionIndex === gameData.length - 1) {
+                nextSectionBtn.textContent = 'See Final Results';
+                nextSectionBtn.onclick = showFinalScreen;
+            } else {
+                nextSectionBtn.textContent = 'Next Section';
+                nextSectionBtn.onclick = () => {
+                    // This will be handled by the user clicking "Next Section" which will take them back to the main menu
+                    // For a more guided experience, you could auto-start the next section
+                    showMainMenu();
+                };
+            }
+        }
+        
+        function showFinalScreen() {
+            summaryScreen.classList.add('hidden');
+            finalScreen.classList.remove('hidden');
+            document.getElementById('final-correct').textContent = totalCorrect;
+            document.getElementById('final-wrong').textContent = totalWrong;
+        }
+
+        function showMainMenu() {
+            gameInterface.classList.add('hidden');
+            mainMenu.classList.remove('hidden');
+            // Reset totals if starting over completely
+            if (finalScreen.classList.contains('hidden') === false) {
+                 totalCorrect = 0;
+                 totalWrong = 0;
+            }
+        }
+
+    </script>
+</body>
+</html>
